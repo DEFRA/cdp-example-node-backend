@@ -36,4 +36,6 @@ ARG PORT
 ENV PORT=${PORT}
 EXPOSE ${PORT}
 
+RUN exit 1
+
 CMD [ "node", "src" ]
