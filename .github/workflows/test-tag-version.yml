@@ -1,0 +1,31 @@
+name: Test tag-version
+
+# Throwaway: tries cdp-build-action's tag-version fix for rebased hotfix branches. Delete with the branch.
+
+on:
+  push:
+    branches:
+      - CORE-3812-test-tag-version
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out and tag the hotfix version
+        id: version
+        uses: DEFRA/cdp-build-action/tag-version@CORE-3812-prerelease-count-all-tags
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          default-bump: patch
+          tag-context: branch
+          prerelease: true
+          prerelease-suffix: core-3812-rebase
+
+      - run: echo "new_tag=${{ steps.version.outputs.new_tag }}"
