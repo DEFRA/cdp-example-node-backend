@@ -112,6 +112,19 @@ export const config = convict({
       }
     }
   },
+  cdpBaseApiUrl: {
+    doc: 'Hostname of the CDP platform API (e.g. the Cognito credentials API), injected in CDP environments',
+    format: String,
+    nullable: true,
+    default: null,
+    env: 'CDP_BASE_API_URL'
+  },
+  cdpCognitoMock: {
+    doc: 'Use an in-memory mock of the CDP Cognito credentials API instead of the real one. For local development and testing only',
+    format: Boolean,
+    default: false,
+    env: 'CDP_COGNITO_MOCK'
+  },
   httpProxy: {
     doc: 'HTTP Proxy URL',
     format: String,
