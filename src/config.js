@@ -117,7 +117,7 @@ export const config = convict({
     format: String,
     nullable: true,
     default: null,
-    env: 'CDP_BASE_API_URL'
+    env: 'CDP_API_BASE_URL'
   },
   cdpCognitoMock: {
     doc: 'Use an in-memory mock of the CDP Cognito credentials API instead of the real one. For local development and testing only',
