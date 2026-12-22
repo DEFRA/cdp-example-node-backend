@@ -20,11 +20,11 @@ describe('#mongoDb', () => {
     })
 
     test('MongoDb should have expected database name', () => {
-      expect(server.db.databaseName).toBe('cdp-example-node-backend')
+      expect(server.db.databaseName).toBe(process.env.MONGO_DATABASE)
     })
 
     test('MongoDb should have expected namespace', () => {
-      expect(server.db.namespace).toBe('cdp-example-node-backend')
+      expect(server.db.namespace).toBe(process.env.MONGO_DATABASE)
     })
   })
 
