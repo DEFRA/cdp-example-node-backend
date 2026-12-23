@@ -89,8 +89,9 @@ To test the application run:
 npm run test
 ```
 
-Tests use an in-memory MongoDB ([vitest-mongodb](https://www.npmjs.com/package/vitest-mongodb)), so they do not need
-Docker.
+Tests need Docker: [Testcontainers](https://node.testcontainers.org/modules/mongodb/) starts one MongoDB container per
+test run, and each test file gets its own database. The MongoDB version used in tests is set in
+`.vite/mongo-container.js`; keep it in line with `compose.yml`.
 
 ### Production
 

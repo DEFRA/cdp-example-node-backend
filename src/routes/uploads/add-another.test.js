@@ -4,7 +4,6 @@ describe('#addAnother routes', () => {
   let server
 
   beforeAll(async () => {
-    // Dynamic import needed due to config being updated by vitest-mongodb
     const { createServer } = await import('#/server.js')
 
     server = await createServer()
