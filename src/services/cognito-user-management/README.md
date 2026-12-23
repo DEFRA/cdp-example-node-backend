@@ -1,14 +1,21 @@
 # Cognito user pool management examples
 
 The following example shows how to integrate an AWS Cognito User pool with CDP service.
+The AWS cognito user pool API isn't available directly to tenant services, instead calls to it are made via the CDP API which provides a managed facade onto common Cognito user pool functionality.
+The CDP API is available in all environments (base url to it is available via the `CDP_API_BASE_URL` environment variable in all environments).
 
 ## Layout
 
 `src/services/cognito-user-management/client/cdp-cognito-client.js` - A reference client for calling the CDP API to manage cognito user pools.
+`src/services/cognito-user-management/client/mock-cdp-cognito-client.js` - An in-memory mock version of the CDP API for testing/running locally.
 `src/services/cognito-user-management/user-management-service.js` - An example of how to integrate the cognito client with an applications.
 `src/routes/user-management` - Hapi API exposing combined user management API.
 
-The example covers the full lifecycle of managing a user with cognito credentials.
+Also see:
+`src/config.js` - Config binding for `CDP_API_BASE_URL` and `CDP_COGNITO_MOCK`.
+`src/plugins/cdp-cognito.js` - Hapi plugin for adding the cognito client to the request and server objects.
+
+The example covers the full lifecycle of managing a user with cognito credentials alongside application specific user data, which is stored in mongo.
 
 - Creation, which creates both the record in the service's database, requesting a new cognito token and linking the database record to the cognito id
 - Querying, which pulls data from the local database as well as the cognito API

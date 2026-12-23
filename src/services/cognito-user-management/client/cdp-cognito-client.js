@@ -101,9 +101,6 @@ export function createCdpCognitoClient({
   credentials = fromNodeProviderChain(),
   timeoutMs = 120_000
 }) {
-  if (!baseUrl) throw new Error('baseUrl (CDP_BASE_API_URL) is required')
-  if (!serviceName) throw new Error('serviceName is required')
-
   const base = new URL(baseUrl)
 
   const signer = new SignatureV4({
@@ -196,7 +193,7 @@ export function createCdpCognitoClient({
     /**
      * One client's configuration and secret metadata, or null if it doesn't exist.
      * @param {string} clientId
-     * @return Promise<ClientFullDetails>
+     * @return Promise<ClientFullDetails|null>
      */
     async getClient(clientId) {
       try {
@@ -206,7 +203,9 @@ export function createCdpCognitoClient({
         )
         return response.client_details
       } catch (error) {
-        if (error instanceof CdpApiError && error.status === 404) return null
+        if (error instanceof CdpApiError && error.status === 404) {
+          return null
+        }
         throw error
       }
     },
