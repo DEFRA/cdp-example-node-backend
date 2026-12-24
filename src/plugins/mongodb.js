@@ -44,4 +44,6 @@ async function createIndexes(db) {
   await db.collection('plants').createIndex({ plantId: 1 })
   await db.collection('creatures').createIndex({ creatureId: 1 })
   await db.collection('birdtrackings').createIndex({ trackingId: 1 })
+  await db.collection('users').createIndex({ name: 1 }, { unique: true })
+  await db.collection('users').createIndex({ clientId: 1 }, { unique: true })
 }
