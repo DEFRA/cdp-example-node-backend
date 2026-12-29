@@ -8,6 +8,22 @@ const issuer = 'https://issuer.test'
 const audience = 'cdp-example-node-backend'
 const subject = 'arn:aws:iam::000000000000:role/cdp-example-node-frontend'
 
+const createTestServer = async () => {
+  const server = Hapi.server()
+  server.decorate('request', 'logger', { warn: vi.fn(), error: vi.fn() })
+  await server.register({
+    plugin: webIdentityAuth,
+    options: {
+      jwksUri: `${issuer}/.well-known/jwks.json`,
+      issuer,
+      audience,
+      subject
+    }
+  })
+  server.route(webIdentity)
+  return server
+}
+
 describe('#webIdentityAuth', () => {
   let server
   let trustedKey
@@ -23,8 +39,8 @@ describe('#webIdentityAuth', () => {
       .setExpirationTime(expiresIn)
       .sign(key)
 
-  const callEndpoint = (authorization) =>
-    server.inject({
+  const callEndpoint = (authorization, testServer = server) =>
+    testServer.inject({
       method: 'GET',
       url: '/auth/web-identity',
       headers: authorization ? { authorization } : {}
@@ -41,18 +57,7 @@ describe('#webIdentityAuth', () => {
       Response.json({ keys: [{ ...publicKey, kid: 'test-key', alg: 'RS256' }] })
     )
 
-    server = Hapi.server()
-    server.decorate('request', 'logger', { warn: vi.fn() })
-    await server.register({
-      plugin: webIdentityAuth,
-      options: {
-        jwksUri: `${issuer}/.well-known/jwks.json`,
-        issuer,
-        audience,
-        subject
-      }
-    })
-    server.route(webIdentity)
+    server = await createTestServer()
   })
 
   test('Should accept a token issued to the trusted service', async () => {
@@ -97,4 +102,27 @@ describe('#webIdentityAuth', () => {
 
     expect((await callEndpoint(`Bearer ${token}`)).statusCode).toBe(401)
   })
+
+  test.each([
+    ['cannot be reached', () => Promise.reject(new TypeError('fetch failed'))],
+    [
+      'time out',
+      () => Promise.reject(new DOMException('Timed out', 'TimeoutError'))
+    ],
+    ['return an error', async () => new Response(null, { status: 502 })],
+    ['are malformed', async () => Response.json({})]
+  ])(
+    'Should report the service as unavailable when the public keys %s',
+    async (_description, fetchKeys) => {
+      const serverWithoutCachedKeys = await createTestServer()
+      globalThis.fetch.mockImplementationOnce(fetchKeys)
+
+      const { statusCode } = await callEndpoint(
+        `Bearer ${await signToken()}`,
+        serverWithoutCachedKeys
+      )
+
+      expect(statusCode).toBe(503)
+    }
+  )
 })
