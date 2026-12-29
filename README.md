@@ -81,6 +81,10 @@ npm run dev
 
 The service listens on http://localhost:3049.
 
+To call `/auth/web-identity`, use the Floci from
+[cdp-example-node-frontend](https://github.com/DEFRA/cdp-example-node-frontend)'s Docker Compose. It issues the
+frontend's tokens and serves the keys this service checks them with.
+
 ### Testing
 
 To test the application run:
@@ -153,6 +157,8 @@ paths start with `/uploads/<example>`.
 | `POST: /uploads/async-callbacks/birds/<birdId>/tracking/<trackingId>/callback`   | Upload callback for a tracking                                        |
 | `POST: /uploads/async-callbacks/birds/<birdId>/tracking/<trackingId>/status-url` | Set the status URL of a tracking                                      |
 | `POST: /uploads/callback`                                                        | Logs any cdp-uploader callback payload                                |
+| `GET: /auth/basic`                                                               | Protected by a password shared with cdp-example-node-frontend         |
+| `GET: /auth/web-identity`                                                        | Protected, only accepts tokens AWS issued to that frontend            |
 | `/api/*`                                                                         | Test endpoints, see [test-endpoints.md](src/routes/test-endpoints.md) |
 
 ### Temporary aliases
@@ -168,6 +174,9 @@ paths.
 src/
 ├── plugins/                   # from the template: mongodb, router, pulse…
 ├── routes/
+│   ├── auth/
+│   │   ├── basic.js           # protected by plugins/basic-auth.js
+│   │   └── web-identity.js    # protected by plugins/web-identity-auth.js
 │   ├── health.js
 │   ├── test-endpoints.js      # /api/* test endpoints
 │   └── uploads/
