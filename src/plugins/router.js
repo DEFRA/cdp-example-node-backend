@@ -1,3 +1,5 @@
+import { basic } from '#/routes/auth/basic.js'
+import { webIdentity } from '#/routes/auth/web-identity.js'
 import { health } from '#/routes/health.js'
 import { testEndpoints } from '#/routes/test-endpoints.js'
 import { uploads } from '#/routes/uploads/index.js'
@@ -8,7 +10,11 @@ export const router = {
     name: 'router',
     register: (server, _options) => {
       server.route(
-        [health].concat(uploads, userManagementRoutes, testEndpoints)
+        [health, basic, webIdentity].concat(
+          uploads,
+          userManagementRoutes,
+          testEndpoints
+        )
       )
     }
   }

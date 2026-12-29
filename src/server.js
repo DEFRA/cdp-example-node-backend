@@ -7,6 +7,8 @@ import { router } from '#/plugins/router.js'
 import { requestLogger } from '#/plugins/request-logger.js'
 import { mongoDb } from '#/plugins/mongodb.js'
 import { cdpCognito } from '#/plugins/cdp-cognito.js'
+import { basicAuth } from '#/plugins/basic-auth.js'
+import { webIdentityAuth } from '#/plugins/web-identity-auth.js'
 import { failAction } from '#/common/helpers/fail-action.js'
 import { pulse } from '#/plugins/pulse.js'
 import { requestTracing } from '#/plugins/request-tracing.js'
@@ -46,6 +48,8 @@ export async function createServer() {
   // pulse          - provides shutdown handlers
   // mongoDb        - sets up mongo connection pool and attaches to `server` and `request` objects
   // cdpCognito     - CDP Cognito credentials API client, attached to `server` and `request` objects
+  // basicAuth      - `basic` auth strategy, only accepts calls with the shared password
+  // webIdentityAuth - `web-identity` auth strategy, only accepts calls from a trusted CDP service
   // router         - routes used in the app
   await server.register([
     requestLogger,
@@ -63,6 +67,22 @@ export async function createServer() {
         baseUrl: config.get('cdpBaseApiUrl'),
         serviceName: config.get('serviceName'),
         mock: config.get('cdpCognitoMock')
+      }
+    },
+    {
+      plugin: basicAuth,
+      options: {
+        username: config.get('auth.trustedService'),
+        password: config.get('auth.basic.password')
+      }
+    },
+    {
+      plugin: webIdentityAuth,
+      options: {
+        jwksUri: config.get('auth.webIdentity.jwksUri'),
+        issuer: config.get('auth.webIdentity.issuer'),
+        audience: config.get('serviceName'),
+        subject: `arn:aws:iam::${config.get('awsAccount')}:role/${config.get('auth.trustedService')}`
       }
     },
     router

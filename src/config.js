@@ -125,6 +125,45 @@ export const config = convict({
     default: false,
     env: 'CDP_COGNITO_MOCK'
   },
+  auth: {
+    trustedService: {
+      doc: 'The only CDP service allowed to call endpoints that use the basic or web-identity auth strategies',
+      format: String,
+      default: 'cdp-example-node-frontend'
+    },
+    basic: {
+      password: {
+        doc: 'Password shared with the trusted service. Set the same secret on both services in the Portal',
+        format: String,
+        nullable: true,
+        default: isProduction ? null : 'local-only-password',
+        sensitive: true,
+        env: 'SERVICE_AUTH_PASSWORD'
+      }
+    },
+    webIdentity: {
+      jwksUri: {
+        doc: 'Public keys used to verify web identity tokens, injected in CDP environments. Defaults to Floci',
+        format: String,
+        default:
+          'http://localhost:4566/_floci/sts/web-identity/11111111-1111-4111-8111-111111111111/.well-known/jwks.json',
+        env: 'CDP_JWT_JWKS_URI'
+      },
+      issuer: {
+        doc: 'Expected issuer of web identity tokens, injected in CDP environments',
+        format: String,
+        default:
+          'https://11111111-1111-4111-8111-111111111111.tokens.sts.global.api.aws',
+        env: 'CDP_JWT_ISSUER'
+      }
+    }
+  },
+  awsAccount: {
+    doc: 'AWS account the service runs in, injected in CDP environments',
+    format: String,
+    default: '000000000000',
+    env: 'AWS_ACCOUNT'
+  },
   httpProxy: {
     doc: 'HTTP Proxy URL',
     format: String,
